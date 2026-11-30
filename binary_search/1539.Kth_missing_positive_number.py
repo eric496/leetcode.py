@@ -20,32 +20,39 @@ arr[i] < arr[j] for 1 <= i < j <= arr.length
 """
 
 
-# Solution 1: hashmap 
-class Solution:
-    def findKthPositive(self, arr: List[int], k: int) -> int:
-        arrset = set(arr)
-        n = 1
-        
-        while k:
-            if n not in arrset:
-                k -= 1
-                
-            n += 1
-            
-        return n - 1
-        
+"""
+Thought Process:
+    1. Count missing numbers before index `i`: Without missing integers,
+       `arr[i]` would equal `i + 1`, so `arr[i] - (i + 1)` integers are missing
+       before `arr[i]`.
+    2. Binary search for the lower bound (Template 2): Set `left = 0` and
+       `right = len(arr)` (exclusive upper bound handles cases where the kth
+       missing number lies beyond `arr[-1]`).
+    3. Converge on the first index where `missing >= k`:
+       - If `arr[mid] - (mid + 1) >= k`, set `right = mid` (keep `mid` as a
+         candidate boundary).
+       - Otherwise, set `left = mid + 1`.
+    4. Compute final value: Exactly `left` array elements precede the kth
+       missing positive integer, so return `left + k`.
 
-# Solution 2: binary search
+Complexity:
+    Time: O(log n) — halves the search space on each iteration.
+    Space: O(1) — only constant index variables used.
+"""
+
+
 class Solution:
-    def findKthPositive(self, arr: List[int], k: int) -> int:
-        lo, hi = 0, len(arr)
-        
-        while lo < hi:
-            mid = lo + (hi - lo >> 1)
-            
+    def findKthPositive(self, arr: list[int], k: int) -> int:
+        left, right = 0, len(arr)
+
+        while left < right:
+            mid = left + (right - left) // 2
+
             if arr[mid] - (mid + 1) >= k:
-                hi = mid
+                right = mid
             else:
-                lo = mid + 1
+                left = mid + 1
+
+        return left + k
                 
         return lo + k
