@@ -18,17 +18,38 @@ The value of each element in nums will be in the range [-9999, 9999].
 """
 
 
-class Solution:
-    def search(self, nums: List[int], target: int) -> int:
-        low, high = 0, len(nums) - 1
+"""
+Thought Process:
+    1. Define inclusive search boundaries: Initialize `left = 0` and
+       `right = len(nums) - 1`.
+    2. Halve the search range while `left <= right`:
+       - Compute midpoint `mid = left + (right - left) // 2` (prevents integer
+         overflow in fixed-width languages and cleanly finds the center).
+       - If `nums[mid] == target`: Target found; return `mid`.
+       - If `nums[mid] < target`: Target can only lie in the right half, so
+         advance `left = mid + 1`.
+       - If `nums[mid] > target`: Target can only lie in the left half, so
+         shrink `right = mid - 1`.
+    3. Handle missing target: If the loop exits (`left > right`), the search
+       interval is empty and `target` does not exist; return `-1`.
 
-        while low <= high:
-            mid = low + (high - low) // 2
+Complexity:
+    Time: O(log n) — search interval halves on every iteration.
+    Space: O(1) — only three index variables (`left`, `right`, `mid`) used.
+"""
+
+
+class Solution:
+    def search(self, nums: list[int], target: int) -> int:
+        left, right = 0, len(nums) - 1
+
+        while left <= right:
+            mid = left + (right - left) // 2
             if nums[mid] == target:
                 return mid
-            elif nums[mid] < target:
-                low = mid + 1
+            elif nums[mid] > target:
+                right = mid - 1
             else:
-                high = mid - 1
-
+                left = mid + 1
+        
         return -1
