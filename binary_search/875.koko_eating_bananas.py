@@ -23,24 +23,46 @@ piles.length <= H <= 10^9
 """
 
 
+"""
+Thought Process:
+    1. Identify the monotonic search space: A faster eating speed `k` can only
+       decrease or maintain the total hours needed, creating a monotonic
+       [False, ..., False, True, ..., True] feasibility pattern.
+    2. Set the search boundaries:
+       - `left = 1`: Minimum valid speed (avoids division by zero).
+       - `right = max(piles)`: Maximum useful speed, since Koko can eat at most
+         one pile per hour and `len(piles) <= h` is guaranteed.
+    3. Binary search for the lower bound (first True):
+       - Compute `mid = left + (right - left) // 2` as the candidate speed.
+       - Calculate `hours = sum(math.ceil(pile / mid) for pile in piles)` to
+         find total hours needed at speed `mid`.
+       - If `hours <= h`, `mid` is fast enough (and could be the minimum), so
+         shrink the upper bound: `right = mid`.
+       - Otherwise (`hours > h`), `mid` is too slow, so discard it and search
+         faster speeds: `left = mid + 1`.
+    4. Return `left`: When `left == right`, the loop converges on the smallest
+       feasible eating speed.
+
+Complexity:
+    Time: O(n log M) — where n = len(piles) and M = max(piles).
+    Space: O(1) — only constant scalar variables used.
+"""
+
+
+import math
+
+
 class Solution:
-    def minEatingSpeed(self, piles: List[int], H: int) -> int:
-        lo, hi = 1, max(piles) + 1
+    def minEatingSpeed(self, piles: list[int], h: int) -> int:
+        left, right = 1, max(piles)
 
-        while lo < hi:
-            mid = lo + (hi - lo >> 1)
+        while left < right:
+            mid = left + (right - left) // 2
+            hours = sum(math.ceil(pile / mid) for pile in piles)
 
-            if self.eat(piles, mid) > H:
-                lo = mid + 1
+            if hours <= h:
+                right = mid
             else:
-                hi = mid
+                left = mid + 1
 
-        return lo
-
-    def eat(self, piles: List[int], speed: int) -> int:
-        res = 0
-
-        for p in piles:
-            res += p // speed + 1 if p % speed else p // speed
-
-        return res
+        return left
