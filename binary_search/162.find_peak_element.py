@@ -20,35 +20,36 @@ Your solution should be in logarithmic complexity.
 """
 
 
-# Solution 1
+"""
+Thought Process:
+    1. Initialize search boundaries: Set `left = 0` and `right = len(nums) - 1`.
+    2. Binary search by slope direction while `left < right`:
+       - Compute `mid = left + (right - left) // 2`.
+       - Compare `nums[mid]` with `nums[mid + 1]`:
+         * If `nums[mid] > nums[mid + 1]`: Descending slope; `mid` itself could
+           be a peak, or a peak lies to the left. Set `right = mid`.
+         * If `nums[mid] < nums[mid + 1]`: Ascending slope; a peak is
+           guaranteed to exist to the right (since `nums[n] = -inf`). Set
+           `left = mid + 1`.
+    3. Return `left`: When `left == right`, the search converges on a peak index.
+
+Complexity:
+    Time: O(log n) — halves the search space on each iteration.
+    Space: O(1) — only constant index variables used.
+"""
+
+
 class Solution:
-    def findPeakElement(self, nums: List[int]) -> int:
-        low, high = 0, len(nums) - 1
+    def findPeakElement(self, nums: list[int]) -> int:
+        left, right = 0, len(nums) - 1
 
-        while low < high:
-            mid = low + (high - low >> 1)
+        while left < right:
+            mid = left + (right - left) // 2
 
-            if nums[mid] < nums[mid + 1]:
-                low = mid + 1
+            if nums[mid] > nums[mid + 1]:
+                right = mid
             else:
-                high = mid
-
-        return low
-
-
-# Solution 2
-class Solution:
-    def findPeakElement(self, nums: List[int]) -> int:
-        low, high = 0, len(nums) - 1
-
-        while low + 1 < high:
-            mid = low + (high - low >> 1)
-
-            if nums[mid - 1] < nums[mid] > nums[mid + 1]:
-                return mid
-            elif nums[mid - 1] > nums[mid]:
-                high = mid
-            elif nums[mid + 1] > nums[mid]:
-                low = mid
-
-        return low if nums[low] >= nums[high] else high
+                left = mid + 1
+        
+        return left
+      
