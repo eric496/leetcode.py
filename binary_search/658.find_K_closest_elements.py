@@ -11,20 +11,43 @@ Output: [1,2,3,4]
 """
 
 
-# Solution: look at (k+1) range and remove left or right end element
+"""
+Thought Process:
+    1. Search for the window's starting index: Any valid answer is a contiguous
+       subarray of length `k`, so the starting index lies in `[0, len(arr) - k]`.
+    2. Binary search with Template 2 (`while left < right:`):
+       - Compute `mid = left + (right - left) // 2`.
+       - Compare `arr[mid]` (left edge of current window) against `arr[mid + k]`
+         (the element just outside the right edge, which would enter if we shift
+         the window right by 1).
+       - If `x - arr[mid] > arr[mid + k] - x`: `arr[mid + k]` is strictly closer
+         to `x` than `arr[mid]`, so `mid` cannot be the optimal start. Discard
+         `mid` and move right: `left = mid + 1`.
+       - Otherwise: `arr[mid]` is closer (or tied, and `arr[mid] <= arr[mid + k]`
+         wins ties), so `mid` remains a valid candidate: `right = mid`.
+    3. Return `arr[left : left + k]` when `left == right`.
+
+Complexity:
+    Time: O(log(n - k) + k) — binary search over `n - k` possible starts,
+          followed by slicing `k` elements.
+    Space: O(1) extra space (excluding the output slice).
+"""
+
+
+# Solution 1: binary search
 class Solution:
     def findClosestElements(self, arr: List[int], k: int, x: int) -> List[int]:
-        low, high = 0, len(arr) - k
+        left, right = 0, len(arr) - k
 
-        while low < high:
-            mid = low + ((high - low) >> 1)
+        while left < right:
+            mid = left + (right - left) // 2
 
             if x - arr[mid] > arr[mid + k] - x:
-                low = mid + 1
+                left = mid + 1
             else:
-                high = mid
+                right = mid
 
-        return arr[low : low + k]
+        return arr[left: left + k] 
 
 
 # Solution 2: two pointers O(n) TC and O(1) SC
